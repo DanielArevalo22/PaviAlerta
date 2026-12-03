@@ -105,6 +105,7 @@ class DocenteHomeActivity : AppCompatActivity() {
         agregarAcceso(grid, R.drawable.ic_tarea, "Tareas", R.color.acento_morado) { abrir(TareaActivity::class.java) }
         agregarAcceso(grid, R.drawable.ic_dashboard, "Dashboard", R.color.rol_docente) { abrir(DashboardDocenteActivity::class.java) }
         agregarAcceso(grid, R.drawable.ic_estudiante, "Mis estudiantes", R.color.acento_azul) { abrir(EstudiantesActivity::class.java) }
+        agregarAcceso(grid, R.drawable.ic_historial, "Historial", R.color.acento_indigo) { abrir(HistorialEstudianteActivity::class.java) }
     }
 
     private fun mostrarMaterias(materias: List<Materia>, estados: List<EstadoEstudiante>) {

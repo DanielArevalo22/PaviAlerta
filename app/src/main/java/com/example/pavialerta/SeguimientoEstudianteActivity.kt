@@ -77,6 +77,11 @@ class SeguimientoEstudianteActivity : AppCompatActivity() {
                 }
             }
         }
+        // MODULO 2: historial del estudiante filtrado por periodo
+        findViewById<Button>(R.id.btnHistorial).apply {
+            setTextColor(colorRol)
+            setOnClickListener { HistorialEstudianteActivity.abrir(this@SeguimientoEstudianteActivity, estudianteId) }
+        }
         findViewById<Button>(R.id.btnMarcarLeidas).apply {
             setTextColor(colorRol)
             setOnClickListener {

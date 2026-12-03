@@ -55,6 +55,21 @@ enum class TipoImportacion(
 
     fun plantillaCsv(): String =
         columnas.joinToString(";") + "\n" + filaEjemplo.joinToString(";") + "\n"
+
+    /** ¿La fila de encabezados trae todas las columnas obligatorias de este tipo? */
+    fun coincideCon(encabezados: List<String>): Boolean {
+        val normalizados = encabezados.map { ImportadorDatos.normalizarEncabezado(it) }.toSet()
+        return obligatorias.all { it in normalizados }
+    }
+
+    companion object {
+        /**
+         * Tipo al que corresponde un archivo según sus encabezados (para no importar,
+         * por ejemplo, el archivo de estudiantes con el tipo "Usuarios"). Null si ninguno coincide.
+         */
+        fun detectar(encabezados: List<String>): TipoImportacion? =
+            values().filter { it.coincideCon(encabezados) }.maxByOrNull { it.obligatorias.size }
+    }
 }
 
 data class ResumenImportacion(

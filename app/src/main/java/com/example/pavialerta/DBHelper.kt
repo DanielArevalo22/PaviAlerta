@@ -712,6 +712,44 @@ class DBHelper(
         return resultado
     }
 
+    // MODULO 2: una sola asistencia por estudiante y día; se corrige o justifica después
+    fun buscarAsistencia(estudianteId: Long, fecha: String): Asistencia? {
+        val db = readableDatabase
+        return db.query(
+            TABLE_ASISTENCIAS,
+            null,
+            "$COL_ESTUDIANTE_ID = ? AND $COL_FECHA = ?",
+            arrayOf(estudianteId.toString(), fecha),
+            null,
+            null,
+            null,
+            "1"
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) null else Asistencia(
+                id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID)),
+                estudianteId = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ESTUDIANTE_ID)),
+                fecha = cursor.getString(cursor.getColumnIndexOrThrow(COL_FECHA)) ?: "",
+                presente = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRESENTE)) == 1,
+                justificada = cursor.getInt(cursor.getColumnIndexOrThrow(COL_JUSTIFICADA)) == 1
+            )
+        }
+    }
+
+    fun actualizarAsistencia(id: Long, presente: Boolean, justificada: Boolean): Int {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put(COL_PRESENTE, if (presente) 1 else 0)
+            // Una asistencia "presente" nunca queda marcada como justificada
+            put(COL_JUSTIFICADA, if (!presente && justificada) 1 else 0)
+        }
+        return db.update(TABLE_ASISTENCIAS, values, "$COL_ID = ?", arrayOf(id.toString()))
+    }
+
+    fun eliminarAsistencia(id: Long): Int {
+        val db = writableDatabase
+        return db.delete(TABLE_ASISTENCIAS, "$COL_ID = ?", arrayOf(id.toString()))
+    }
+
     // ---------- TAREAS ----------
 
     fun insertarTarea(
@@ -800,6 +838,16 @@ class DBHelper(
             "$COL_TAR_ID = ?",
             arrayOf(id.toString())
         )
+    }
+
+    // MODULO 2: seguimiento de la tarea (pendiente -> entregada / atrasada)
+    fun actualizarEstadoTarea(id: Long, estado: String, calificacion: Double?): Int {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put(COL_TAR_ESTADO, estado)
+            if (calificacion != null) put(COL_TAR_CALIFICACION, calificacion) else putNull(COL_TAR_CALIFICACION)
+        }
+        return db.update(TABLE_TAREAS, values, "$COL_TAR_ID = ?", arrayOf(id.toString()))
     }
 
     fun eliminarTarea(id: Long): Int {

@@ -117,6 +117,7 @@ class AdminHomeActivity : AppCompatActivity() {
         agregarAcceso(academico, R.drawable.ic_calificacion, "Calificaciones", R.color.acento_naranja) { abrir(CalificacionActivity::class.java) }
         agregarAcceso(academico, R.drawable.ic_asistencia, "Asistencia", R.color.acento_verde) { abrir(AsistenciaActivity::class.java) }
         agregarAcceso(academico, R.drawable.ic_tarea, "Tareas", R.color.acento_morado) { abrir(TareaActivity::class.java) }
+        agregarAcceso(academico, R.drawable.ic_historial, "Historial", R.color.acento_azul) { abrir(HistorialEstudianteActivity::class.java) }
     }
 
     private fun abrir(destino: Class<*>) = startActivity(Intent(this, destino))

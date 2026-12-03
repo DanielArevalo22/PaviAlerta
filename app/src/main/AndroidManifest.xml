@@ -47,6 +47,11 @@
             android:name=".SeguimientoEstudianteActivity"
             android:exported="false" />
 
+        <!-- MODULO 2: historial por estudiante filtrado por periodo -->
+        <activity
+            android:name=".HistorialEstudianteActivity"
+            android:exported="false" />
+
         <!-- MODULO 1: registro de cuentas, vistas por rol y gestión académica -->
         <activity
             android:name=".RegistroCuentaActivity"

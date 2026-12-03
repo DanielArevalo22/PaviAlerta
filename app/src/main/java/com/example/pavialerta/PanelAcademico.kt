@@ -48,6 +48,8 @@ class PanelAcademico(context: Context, nombreBd: String? = DBHelper.DB_NAME) {
     fun evaluarVarios(estudiantes: List<Registro>): List<EstadoEstudiante> = estudiantes.map { evaluar(it) }
 
     private fun evaluar(estudiante: Registro): EstadoEstudiante {
+        // MODULO 2: las tareas pendientes vencidas cuentan como atrasadas
+        repo.actualizarTareasVencidas(estudiante.id)
         val asistencias = dbHelper.listarAsistenciasPorEstudiante(estudiante.id)
         val base = EstadoEstudiante(
             estudiante = estudiante,

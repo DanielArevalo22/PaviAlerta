@@ -149,6 +149,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" />
+
+            <!-- MODULO 2: historial filtrado por periodo -->
+            <Button
+                android:id="@+id/btnHistorial"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Ver historial por periodo" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
