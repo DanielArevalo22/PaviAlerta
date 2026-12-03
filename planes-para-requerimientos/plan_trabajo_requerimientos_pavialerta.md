@@ -3,7 +3,7 @@
 > **Proyecto:** PaviAlerta (`com.example.pavialerta`)
 > **Fuente de requerimientos:** `planes-para-requerimientos/requerimientos_del_proyecto_notifyedume_pavialerta.md`
 > **Documento de estructura base:** `planes-para-requerimientos/estructura_del_proyecto_pavialerta.md`
-> **Estado:** Propuesta / Planificación (sin modificar el proyecto aún)
+> **Estado:** En implementación (Módulo 1 y Módulo 5 implementados)
 
 ---
 
@@ -19,7 +19,7 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 |---|---|
 | Persistencia de datos del formulario (SQLite + archivo `.txt`) | ✅ Implementado (`DBHelper`, `Registro`, `RegistroArchivo`) |
 | Búsqueda, actualización y eliminación de registros por cédula | ✅ Implementado (`ConsultaActivity`) |
-| Inicio de sesión (credenciales actuales) | ⚠️ Parcial (hardcodeadas, sin roles) |
+| Inicio de sesión (credenciales actuales) | ✅ Implementado (usuarios en BD con roles: `LoginActivity`, `Sesion`, `Rol`) |
 
 ---
 
@@ -29,10 +29,10 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 
 | # | Requerimiento / Actividad | Estado |
 |---|---|---|
-| M1-1 | Registro e inicio de sesión con **roles y permisos diferenciados** (administrativo, docente, representante) | ❌ No implementado |
-| M1-2 | Carga y actualización de **estudiantes, cursos, materias** y **vínculos representante-estudiante** | ❌ No implementado |
-| M1-3 | **Importación masiva** de datos desde archivos Excel/CSV | ❌ No implementada |
-| M1-4 | Base de datos central y API que alimente al resto de módulos | ❌ No implementada (BD local SQLite por ahora) |
+| M1-1 | Registro e inicio de sesión con **roles y permisos diferenciados** (administrativo, docente, representante) | ✅ Implementado (`LoginActivity`, `RegistroCuentaActivity`, `Rol`/`Permiso`, `Sesion`, `UsuariosActivity`) |
+| M1-2 | Carga y actualización de **estudiantes, cursos, materias** y **vínculos representante-estudiante** | ✅ Implementado (`EstudiantesActivity`, `CursosActivity`, `MateriasActivity`, `VinculosActivity`) |
+| M1-3 | **Importación masiva** de datos desde archivos Excel/CSV | ✅ Implementada (`ImportacionActivity`, `ImportadorDatos`, `LectorTabular`) |
+| M1-4 | Base de datos central y API que alimente al resto de módulos | ✅ Implementada (BD local SQLite `DBHelper` + `AcademicoRepository` como API interna) |
 
 ### 3.2 Módulo 2 — Registro de calificaciones, asistencia y tareas (Responsable: Adam García)
 
@@ -58,10 +58,10 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 
 | # | Requerimiento / Actividad | Estado |
 |---|---|---|
-| M5-1 | **Dashboard del docente**: estudiantes en riesgo por curso + **gráficos de tendencia** | ❌ No implementado |
-| M5-2 | **Vista del representante**: resumen de situación académica de su representado, alertas activas y recomendaciones | ❌ No implementado |
-| M5-3 | Sistema de **notificaciones** (correo electrónico + alertas dentro de la app) | ❌ No implementado |
-| M5-4 | **Reportes exportables en PDF** para reuniones con representantes | ❌ No implementado |
+| M5-1 | **Dashboard del docente**: estudiantes en riesgo por curso + **gráficos de tendencia** | ✅ Implementado (`DashboardDocenteActivity`, `DocenteHomeActivity`, `Graficos` con MPAndroidChart) |
+| M5-2 | **Vista del representante**: resumen de situación académica de su representado, alertas activas y recomendaciones | ✅ Implementado (`RepresentanteHomeActivity`, `SeguimientoEstudianteActivity`) |
+| M5-3 | Sistema de **notificaciones** (correo electrónico + alertas dentro de la app) | ✅ Implementado (`NotificadorAlertas`: notificaciones del sistema, alertas en la app y correo mediante la app de correo del dispositivo) |
+| M5-4 | **Reportes exportables en PDF** para reuniones con representantes | ✅ Implementado (`ReportePdf` con `PdfDocument`) |
 
 ### 3.5 Módulo faltante (según nota del documento)
 
