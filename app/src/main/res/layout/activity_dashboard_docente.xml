@@ -1,57 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- MODULO 5: dashboard del docente (riesgo por curso y tendencia de notas) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/fondo_pantalla"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvTituloDashboard"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/dashboard_docente"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:textColor="#6750A4"
-        android:gravity="center"
-        android:padding="15dp" />
+        android:minHeight="?attr/actionBarSize"
+        app:titleTextColor="@color/white" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/estudiantes"
-        android:padding="10dp"
-        android:textStyle="bold" />
-
-    <Spinner
-        android:id="@+id/spEstudianteDashboard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="10dp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/registro_calificaciones"
-        android:padding="10dp"
-        android:textStyle="bold" />
-
-    <com.example.pavialerta.TrendLineView
-        android:id="@+id/tvGrafico"
-        android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:layout_margin="10dp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/consultar_registros"
-        android:padding="10dp"
-        android:textStyle="bold" />
-
-    <ListView
-        android:id="@+id/lvEstudiantesRiesgo"
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:layout_marginTop="0dp"
+                android:text="CURSO" />
+
+            <Spinner
+                android:id="@+id/spCursoDashboard"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@color/white" />
+
+            <LinearLayout
+                android:id="@+id/contenedorIndicadores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal" />
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:text="ESTUDIANTES POR NIVEL DE RIESGO Y CURSO" />
+
+            <com.github.mikephil.charting.charts.BarChart
+                android:id="@+id/graficoRiesgo"
+                android:layout_width="match_parent"
+                android:layout_height="230dp"
+                android:background="@color/white"
+                android:padding="8dp" />
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:text="TENDENCIA DE NOTAS (PROMEDIO DEL CURSO POR PARCIAL)" />
+
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/graficoTendencia"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:background="@color/white"
+                android:padding="8dp" />
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:text="ESTUDIANTES" />
+
+            <Spinner
+                android:id="@+id/spNivelDashboard"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@color/white" />
+
+            <LinearLayout
+                android:id="@+id/contenedorEstudiantes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@color/white"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvSinEstudiantes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:gravity="center"
+                android:padding="24dp"
+                android:textColor="@color/texto_secundario"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

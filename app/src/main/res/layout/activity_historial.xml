@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MODULO 2: historial por estudiante filtrado por periodo -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo_pantalla"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        app:titleTextColor="@color/white" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:layout_marginTop="0dp"
+                android:text="ESTUDIANTE Y PERIODO" />
+
+            <LinearLayout style="@style/TarjetaFormulario">
+
+                <Spinner
+                    android:id="@+id/spEstudiante"
+                    style="@style/CampoSelector" />
+
+                <TextView
+                    style="@style/EtiquetaCampo"
+                    android:text="Periodo" />
+
+                <Spinner
+                    android:id="@+id/spPeriodo"
+                    style="@style/CampoSelector" />
+
+                <LinearLayout
+                    android:id="@+id/filaRango"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/EtiquetaCampo"
+                            android:text="Desde" />
+
+                        <Button
+                            android:id="@+id/btnDesde"
+                            style="@style/BotonFecha" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/EtiquetaCampo"
+                            android:text="Hasta" />
+
+                        <Button
+                            android:id="@+id/btnHasta"
+                            style="@style/BotonFecha" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/EtiquetaCampo"
+                    android:text="Parcial (solo calificaciones)" />
+
+                <Spinner
+                    android:id="@+id/spParcial"
+                    style="@style/CampoSelector" />
+
+                <TextView
+                    android:id="@+id/tvRango"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/texto_secundario"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/contenedorIndicadores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:id="@+id/tvSinDatos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/fondo_redondeado"
+                android:gravity="center"
+                android:padding="24dp"
+                android:textColor="@color/texto_secundario"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvTituloCalificaciones"
+                style="@style/TituloSeccionPanel"
+                android:text="CALIFICACIONES" />
+
+            <LinearLayout
+                android:id="@+id/contenedorCalificaciones"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/fondo_redondeado"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvTituloAsistencia"
+                style="@style/TituloSeccionPanel"
+                android:text="INASISTENCIAS" />
+
+            <LinearLayout
+                android:id="@+id/contenedorAsistencias"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/fondo_redondeado"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvTituloTareas"
+                style="@style/TituloSeccionPanel"
+                android:text="TAREAS" />
+
+            <LinearLayout
+                android:id="@+id/contenedorTareas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/fondo_redondeado"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btnSeguimiento"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Ver seguimiento y recomendaciones" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

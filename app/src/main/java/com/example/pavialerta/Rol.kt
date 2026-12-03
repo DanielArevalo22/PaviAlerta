@@ -19,7 +19,9 @@ enum class Permiso {
     REGISTRAR_ASISTENCIA,
     REGISTRAR_TAREAS,
     VER_DASHBOARD_DOCENTE,
-    VER_REPRESENTADOS
+    VER_REPRESENTADOS,
+    // MODULO 2: historial por estudiante filtrado por periodo (cada rol ve solo sus estudiantes)
+    CONSULTAR_HISTORIAL
 }
 
 enum class Rol(
@@ -40,13 +42,14 @@ enum class Rol(
             Permiso.REGISTRAR_CALIFICACIONES,
             Permiso.REGISTRAR_ASISTENCIA,
             Permiso.REGISTRAR_TAREAS,
-            Permiso.VER_DASHBOARD_DOCENTE
+            Permiso.VER_DASHBOARD_DOCENTE,
+            Permiso.CONSULTAR_HISTORIAL
         )
     ),
     REPRESENTANTE(
         DBHelper.ROL_REPRESENTANTE,
         "Representante",
-        setOf(Permiso.VER_REPRESENTADOS)
+        setOf(Permiso.VER_REPRESENTADOS, Permiso.CONSULTAR_HISTORIAL)
     );
 
     fun tiene(permiso: Permiso): Boolean = permiso in permisos

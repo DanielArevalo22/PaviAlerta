@@ -25,7 +25,7 @@ class DBHelper(
 
     companion object {
         const val DB_NAME = "pavialerta.db"
-        const val DB_VERSION = 5
+        const val DB_VERSION = 6
 
         const val TABLE_USUARIOS = "usuarios"
         const val TABLE_ESTUDIANTES = "estudiantes"
@@ -97,6 +97,10 @@ class DBHelper(
         const val COL_ALERTA_FECHA = "fecha"
         const val COL_ALERTA_LEIDA = "leida"
 
+        // MODULO 5: tipo de alerta y si la situación ya se superó
+        const val COL_ALERTA_TIPO = "tipo"
+        const val COL_ALERTA_RESUELTA = "resuelta"
+
         const val ROL_ADMINISTRADOR = "administrador"
         const val ROL_DOCENTE = "docente"
         const val ROL_REPRESENTANTE = "representante"
@@ -104,6 +108,16 @@ class DBHelper(
         const val ESTADO_TAREA_ENTREGADA = "entregada"
         const val ESTADO_TAREA_PENDIENTE = "pendiente"
         const val ESTADO_TAREA_ATRASADA = "atrasada"
+
+        // Usuarios demo sembrados en el primer acceso (Módulo 1 - datos de ejemplo)
+        const val DEMO_DOCENTE_1_EMAIL = "laura.ruiz@escuela.edu.ec"
+        const val DEMO_DOCENTE_1_CLAVE = "Docente2026"
+        const val DEMO_DOCENTE_2_EMAIL = "jorge.vera@escuela.edu.ec"
+        const val DEMO_DOCENTE_2_CLAVE = "Docente2026"
+        const val DEMO_REPRESENTANTE_1_EMAIL = "rosa.mendez@correo.com"
+        const val DEMO_REPRESENTANTE_1_CLAVE = "Familia2026"
+        const val DEMO_REPRESENTANTE_2_EMAIL = "carlos.perez@correo.com"
+        const val DEMO_REPRESENTANTE_2_CLAVE = "Familia2026"
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -206,6 +220,7 @@ class DBHelper(
         crearTablaTareas(db, TABLE_TAREAS)
         crearTablaAlertas(db)
         sembrarAdministrador(db)
+        sembrarUsuariosDemo(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -224,6 +239,19 @@ class DBHelper(
         if (oldVersion < 5) {
             migrarAVersion5(db)
         }
+        if (oldVersion < 6) {
+            // MODULO 5: si se vino de v3, crearTablaAlertas ya creó estas columnas
+            agregarColumnaSiFalta(db, TABLE_ALERTAS, COL_ALERTA_TIPO, "TEXT NOT NULL DEFAULT 'riesgo'")
+            agregarColumnaSiFalta(db, TABLE_ALERTAS, COL_ALERTA_RESUELTA, "INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    private fun agregarColumnaSiFalta(db: SQLiteDatabase, tabla: String, columna: String, definicion: String) {
+        val existe = db.rawQuery("PRAGMA table_info($tabla)", null).use { c ->
+            generateSequence { if (c.moveToNext()) c.getString(c.getColumnIndexOrThrow("name")) else null }
+                .any { it == columna }
+        }
+        if (!existe) db.execSQL("ALTER TABLE $tabla ADD COLUMN $columna $definicion")
     }
 
     /**
@@ -270,6 +298,7 @@ class DBHelper(
         db.execSQL("ALTER TABLE tareas_v5 RENAME TO $TABLE_TAREAS")
 
         sembrarAdministrador(db)
+        sembrarUsuariosDemo(db)
     }
 
     private fun crearTablaVinculos(db: SQLiteDatabase) {
@@ -315,7 +344,9 @@ class DBHelper(
                 $COL_ALERTA_PROMEDIO_PROYECTADO REAL NOT NULL,
                 $COL_ALERTA_MENSAJE TEXT NOT NULL,
                 $COL_ALERTA_FECHA TEXT NOT NULL,
-                $COL_ALERTA_LEIDA INTEGER NOT NULL DEFAULT 0
+                $COL_ALERTA_LEIDA INTEGER NOT NULL DEFAULT 0,
+                $COL_ALERTA_TIPO TEXT NOT NULL DEFAULT 'riesgo',
+                $COL_ALERTA_RESUELTA INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
@@ -360,6 +391,38 @@ class DBHelper(
         // Si el correo ya existe (p. ej. cuenta inactiva) se reactiva como administrador
         if (db.insertWithOnConflict(TABLE_USUARIOS, null, valores, SQLiteDatabase.CONFLICT_IGNORE) == -1L) {
             db.update(TABLE_USUARIOS, valores, "$COL_USUARIO_EMAIL = ?", arrayOf(ADMIN_EMAIL_INICIAL))
+        }
+    }
+
+    /**
+     * Garantiza que existan los usuarios demo (docentes y representantes) para el primer
+     * acceso, igual que el administrador. Inserta solo los que aún no existen (por email).
+     * Deben cambiarse las claves tras el primer acceso.
+     */
+    private fun sembrarUsuariosDemo(db: SQLiteDatabase) {
+        val usuariosDemo = listOf(
+            listOf(DEMO_DOCENTE_1_EMAIL, DEMO_DOCENTE_1_CLAVE, ROL_DOCENTE, "Laura Ruiz", "0912345678"),
+            listOf(DEMO_DOCENTE_2_EMAIL, DEMO_DOCENTE_2_CLAVE, ROL_DOCENTE, "Jorge Vera", "0923456781"),
+            listOf(DEMO_REPRESENTANTE_1_EMAIL, DEMO_REPRESENTANTE_1_CLAVE, ROL_REPRESENTANTE, "Rosa Mendez", "0934567812"),
+            listOf(DEMO_REPRESENTANTE_2_EMAIL, DEMO_REPRESENTANTE_2_CLAVE, ROL_REPRESENTANTE, "Carlos Perez", "0945678123")
+        )
+        usuariosDemo.forEach { fila ->
+            val email = fila[0]
+            val existe = db.rawQuery(
+                "SELECT 1 FROM $TABLE_USUARIOS WHERE $COL_USUARIO_EMAIL = ? LIMIT 1",
+                arrayOf(email)
+            ).use { it.moveToFirst() }
+            if (existe) return@forEach
+
+            val valores = ContentValues().apply {
+                put(COL_USUARIO_EMAIL, email)
+                put(COL_USUARIO_CLAVE, Seguridad.hashear(fila[1] as String))
+                put(COL_USUARIO_ROL, fila[2] as String)
+                put(COL_USUARIO_NOMBRE, fila[3] as String)
+                put(COL_USUARIO_CEDULA, fila[4] as String)
+                put(COL_USUARIO_ACTIVO, 1)
+            }
+            db.insert(TABLE_USUARIOS, null, valores)
         }
     }
 
@@ -693,6 +756,44 @@ class DBHelper(
         return resultado
     }
 
+    // MODULO 2: una sola asistencia por estudiante y día; se corrige o justifica después
+    fun buscarAsistencia(estudianteId: Long, fecha: String): Asistencia? {
+        val db = readableDatabase
+        return db.query(
+            TABLE_ASISTENCIAS,
+            null,
+            "$COL_ESTUDIANTE_ID = ? AND $COL_FECHA = ?",
+            arrayOf(estudianteId.toString(), fecha),
+            null,
+            null,
+            null,
+            "1"
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) null else Asistencia(
+                id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID)),
+                estudianteId = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ESTUDIANTE_ID)),
+                fecha = cursor.getString(cursor.getColumnIndexOrThrow(COL_FECHA)) ?: "",
+                presente = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRESENTE)) == 1,
+                justificada = cursor.getInt(cursor.getColumnIndexOrThrow(COL_JUSTIFICADA)) == 1
+            )
+        }
+    }
+
+    fun actualizarAsistencia(id: Long, presente: Boolean, justificada: Boolean): Int {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put(COL_PRESENTE, if (presente) 1 else 0)
+            // Una asistencia "presente" nunca queda marcada como justificada
+            put(COL_JUSTIFICADA, if (!presente && justificada) 1 else 0)
+        }
+        return db.update(TABLE_ASISTENCIAS, values, "$COL_ID = ?", arrayOf(id.toString()))
+    }
+
+    fun eliminarAsistencia(id: Long): Int {
+        val db = writableDatabase
+        return db.delete(TABLE_ASISTENCIAS, "$COL_ID = ?", arrayOf(id.toString()))
+    }
+
     // ---------- TAREAS ----------
 
     fun insertarTarea(
@@ -783,6 +884,16 @@ class DBHelper(
         )
     }
 
+    // MODULO 2: seguimiento de la tarea (pendiente -> entregada / atrasada)
+    fun actualizarEstadoTarea(id: Long, estado: String, calificacion: Double?): Int {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put(COL_TAR_ESTADO, estado)
+            if (calificacion != null) put(COL_TAR_CALIFICACION, calificacion) else putNull(COL_TAR_CALIFICACION)
+        }
+        return db.update(TABLE_TAREAS, values, "$COL_TAR_ID = ?", arrayOf(id.toString()))
+    }
+
     fun eliminarTarea(id: Long): Int {
         val db = writableDatabase
         return db.delete(
@@ -839,7 +950,9 @@ class DBHelper(
                         promedioProyectado = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_ALERTA_PROMEDIO_PROYECTADO)),
                         mensaje = cursor.getString(cursor.getColumnIndexOrThrow(COL_ALERTA_MENSAJE)) ?: "",
                         fecha = cursor.getString(cursor.getColumnIndexOrThrow(COL_ALERTA_FECHA)) ?: "",
-                        leida = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ALERTA_LEIDA)) == 1
+                        leida = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ALERTA_LEIDA)) == 1,
+                        tipo = cursor.getString(cursor.getColumnIndexOrThrow(COL_ALERTA_TIPO)) ?: Alerta.TIPO_RIESGO,
+                        resuelta = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ALERTA_RESUELTA)) == 1
                     )
                 )
             } while (cursor.moveToNext())

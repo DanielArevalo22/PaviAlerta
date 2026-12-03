@@ -67,7 +67,8 @@ class Modulo1Test {
         assertFalse(Rol.DOCENTE.tiene(Permiso.GESTIONAR_USUARIOS))
         assertFalse(Rol.DOCENTE.tiene(Permiso.IMPORTAR_DATOS))
 
-        assertEquals(setOf(Permiso.VER_REPRESENTADOS), Rol.REPRESENTANTE.permisos)
+        // El representante solo consulta (sus representados y su historial, Módulo 2)
+        assertEquals(setOf(Permiso.VER_REPRESENTADOS, Permiso.CONSULTAR_HISTORIAL), Rol.REPRESENTANTE.permisos)
     }
 
     @Test
@@ -169,5 +170,20 @@ class Modulo1Test {
             }
         }
         return salida.toByteArray()
+    }
+
+    @Test
+    fun importacion_detectaElTipoPorLosEncabezados() {
+        val estudiantes = LectorTabular.parsearCsv(
+            "cedula;nombres;apellidos;edad;nacionalidad;genero;estado_civil;fecha_nacimiento;nivel_ingles;curso_codigo\n"
+        ).first()
+        assertEquals(TipoImportacion.ESTUDIANTES, TipoImportacion.detectar(estudiantes))
+        assertFalse(TipoImportacion.USUARIOS.coincideCon(estudiantes))
+
+        // Materias también contiene las columnas de Cursos: gana el tipo más específico
+        assertEquals(TipoImportacion.MATERIAS, TipoImportacion.detectar(listOf("Código", "Nombre", "Curso código", "docente_email")))
+        assertEquals(TipoImportacion.CURSOS, TipoImportacion.detectar(listOf("codigo", "nombre", "paralelo")))
+        assertEquals(TipoImportacion.USUARIOS, TipoImportacion.detectar(listOf("EMAIL", "Nombre", "Rol", "Clave")))
+        assertNull(TipoImportacion.detectar(listOf("columna", "otra")))
     }
 }

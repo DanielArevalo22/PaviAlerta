@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MODULO 5: seguimiento de un estudiante (resumen, alertas, recomendaciones, PDF) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo_pantalla"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        app:titleTextColor="@color/white" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Cabecera: nombre, curso y nivel de riesgo -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvNombreEstudiante"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_principal"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCursoEstudiante"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/texto_secundario" />
+
+                <TextView
+                    android:id="@+id/tvNivelRiesgo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:paddingStart="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="4dp"
+                    android:textColor="@color/white"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/contenedorIndicadores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal" />
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:text="ALERTAS ACTIVAS" />
+
+            <LinearLayout
+                android:id="@+id/contenedorAlertas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btnMarcarLeidas"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="Marcar alertas como leídas" />
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:text="RENDIMIENTO POR MATERIA: ACTUAL VS. PROYECTADO" />
+
+            <LinearLayout
+                android:id="@+id/contenedorMaterias"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:text="TENDENCIA DE NOTAS" />
+
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/graficoTendenciaEstudiante"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:background="@color/white"
+                android:padding="8dp" />
+
+            <TextView
+                android:id="@+id/tvTituloRecomendaciones"
+                style="@style/TituloSeccionPanel"
+                android:text="RECOMENDACIONES" />
+
+            <TextView
+                android:id="@+id/tvRecomendaciones"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:lineSpacingExtra="4dp"
+                android:padding="16dp"
+                android:textColor="@color/texto_principal" />
+
+            <TextView
+                style="@style/TituloSeccionPanel"
+                android:text="TAREAS PENDIENTES Y ATRASADAS" />
+
+            <TextView
+                android:id="@+id/tvTareas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:lineSpacingExtra="4dp"
+                android:padding="16dp"
+                android:textColor="@color/texto_principal" />
+
+            <Button
+                android:id="@+id/btnExportarPdf"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Exportar reporte PDF" />
+
+            <Button
+                android:id="@+id/btnCorreo"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <!-- MODULO 2: historial filtrado por periodo -->
+            <Button
+                android:id="@+id/btnHistorial"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Ver historial por periodo" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
