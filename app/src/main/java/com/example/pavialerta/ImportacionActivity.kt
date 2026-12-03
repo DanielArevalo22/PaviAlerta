@@ -1,0 +1,139 @@
+package com.example.pavialerta
+
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.Spinner
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+
+/**
+ * MODULO 1 - Importación masiva de datos institucionales (Excel .xlsx / CSV).
+ * El archivo se elige con el selector del sistema (no requiere permisos de almacenamiento).
+ */
+class ImportacionActivity : AppCompatActivity() {
+
+    private lateinit var repo: AcademicoRepository
+    private lateinit var spTipo: Spinner
+    private lateinit var tvColumnas: TextView
+    private lateinit var tvResultado: TextView
+    private lateinit var btnSeleccionar: Button
+
+    private val tipos = TipoImportacion.values().toList()
+    private val tipoActual get() = tipos[spTipo.selectedItemPosition]
+
+    private val abrirArchivo = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importar(uri)
+    }
+
+    private val guardarPlantilla = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) escribirPlantilla(uri)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Sesion.exigir(this, Permiso.IMPORTAR_DATOS) ?: return
+        setContentView(R.layout.activity_importacion)
+        configurarBarra("Importación masiva", R.color.rol_administrador)
+        repo = AcademicoRepository(this)
+
+        spTipo = findViewById(R.id.spTipoImportacion)
+        tvColumnas = findViewById(R.id.tvColumnas)
+        tvResultado = findViewById(R.id.tvResultadoImportacion)
+        btnSeleccionar = findViewById(R.id.btnSeleccionarArchivo)
+        btnSeleccionar.backgroundTintList = androidx.core.content.ContextCompat.getColorStateList(this, R.color.rol_administrador)
+
+        spTipo.cargar(tipos.map { it.etiqueta })
+        spTipo.alSeleccionar { mostrarColumnas() }
+
+        findViewById<Button>(R.id.btnPlantilla).setOnClickListener {
+            guardarPlantilla.launch("plantilla_${tipoActual.name.lowercase()}.csv")
+        }
+        btnSeleccionar.setOnClickListener {
+            abrirArchivo.launch(
+                arrayOf(
+                    "text/*",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "application/vnd.ms-excel",
+                    "application/octet-stream"
+                )
+            )
+        }
+    }
+
+    private fun mostrarColumnas() {
+        val tipo = tipoActual
+        tvColumnas.text = buildString {
+            appendLine("Columnas obligatorias:")
+            appendLine("  ${tipo.obligatorias.joinToString(", ")}")
+            if (tipo.opcionales.isNotEmpty()) {
+                appendLine("Columnas opcionales:")
+                appendLine("  ${tipo.opcionales.joinToString(", ")}")
+            }
+            appendLine()
+            appendLine("Ejemplo:")
+            appendLine(tipo.columnas.joinToString(";"))
+            append(tipo.filaEjemplo.joinToString(";"))
+            if (tipo == TipoImportacion.USUARIOS) {
+                append("\n\nrol: administrador | docente | representante\nLa clave solo se usa para cuentas nuevas.")
+            }
+        }
+    }
+
+    private fun escribirPlantilla(uri: Uri) {
+        try {
+            contentResolver.openOutputStream(uri)?.use { salida ->
+                // BOM UTF-8 para que Excel muestre bien las tildes
+                salida.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
+                salida.write(tipoActual.plantillaCsv().toByteArray(Charsets.UTF_8))
+            }
+            toast("Plantilla guardada")
+        } catch (e: Exception) {
+            toast("No se pudo guardar la plantilla: ${e.message}", largo = true)
+        }
+    }
+
+    private fun importar(uri: Uri) {
+        val tipo = tipoActual
+        btnSeleccionar.isEnabled = false
+        btnSeleccionar.text = "Importando…"
+        tvResultado.visibility = View.GONE
+
+        // Lectura e inserción fuera del hilo principal para no bloquear la interfaz
+        Thread {
+            val texto = try {
+                val filas = contentResolver.openInputStream(uri)?.use { LectorTabular.leer(it) }
+                    ?: throw IllegalStateException("No se pudo abrir el archivo")
+                formatearResumen(tipo, ImportadorDatos(repo).importar(tipo, filas))
+            } catch (e: Exception) {
+                "❌ No se pudo leer el archivo.\n${e.message ?: e.javaClass.simpleName}"
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                btnSeleccionar.isEnabled = true
+                btnSeleccionar.setText(R.string.seleccionar_archivo)
+                tvResultado.text = texto
+                tvResultado.visibility = View.VISIBLE
+            }
+        }.start()
+    }
+
+    private fun formatearResumen(tipo: TipoImportacion, r: ResumenImportacion) = buildString {
+        appendLine(if (r.errores.isEmpty()) "✅ Importación completada" else "⚠ Importación con observaciones")
+        appendLine("Tipo: ${tipo.etiqueta}")
+        appendLine("Nuevos: ${r.insertados}")
+        appendLine("Actualizados: ${r.actualizados}")
+        appendLine("Filas con error (omitidas): ${r.errores.size}")
+        if (r.errores.isNotEmpty()) {
+            appendLine()
+            r.errores.take(MAX_ERRORES).forEach { appendLine("• $it") }
+            if (r.errores.size > MAX_ERRORES) append("… y ${r.errores.size - MAX_ERRORES} más")
+        }
+    }
+
+    private companion object {
+        const val MAX_ERRORES = 50
+    }
+}

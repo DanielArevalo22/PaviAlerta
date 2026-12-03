@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="border">#FF6750A4</color>
+
+    <!-- MODULO 1: color de identidad de cada rol (vista diferenciada) -->
+    <color name="rol_administrador">#FF3949AB</color>
+    <color name="rol_docente">#FF00796B</color>
+    <color name="rol_representante">#FFE65100</color>
+
+    <color name="fondo_pantalla">#FFF4F5F9</color>
+    <color name="texto_principal">#FF1F1F1F</color>
+    <color name="texto_secundario">#FF5F6368</color>
+    <color name="estado_activo">#FF2E7D32</color>
+    <color name="estado_inactivo">#FFC62828</color>
+</resources>

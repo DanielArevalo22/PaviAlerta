@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tvTituloDashboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/dashboard_docente"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#6750A4"
+        android:gravity="center"
+        android:padding="15dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/estudiantes"
+        android:padding="10dp"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spEstudianteDashboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="10dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/registro_calificaciones"
+        android:padding="10dp"
+        android:textStyle="bold" />
+
+    <com.example.pavialerta.TrendLineView
+        android:id="@+id/tvGrafico"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:layout_margin="10dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/consultar_registros"
+        android:padding="10dp"
+        android:textStyle="bold" />
+
+    <ListView
+        android:id="@+id/lvEstudiantesRiesgo"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>
