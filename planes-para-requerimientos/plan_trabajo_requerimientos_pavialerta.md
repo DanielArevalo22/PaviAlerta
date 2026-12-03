@@ -3,7 +3,7 @@
 > **Proyecto:** PaviAlerta (`com.example.pavialerta`)
 > **Fuente de requerimientos:** `planes-para-requerimientos/requerimientos_del_proyecto_notifyedume_pavialerta.md`
 > **Documento de estructura base:** `planes-para-requerimientos/estructura_del_proyecto_pavialerta.md`
-> **Estado:** Propuesta / Planificación (sin modificar el proyecto aún)
+> **Estado:** En implementación (Módulos 1, 2, 3, motor de alertas y panel/notificaciones completados en el código; notificaciones push y reportes PDF en progreso/integrado)
 
 ---
 
@@ -29,10 +29,10 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 
 | # | Requerimiento / Actividad | Estado |
 |---|---|---|
-| M1-1 | Registro e inicio de sesión con **roles y permisos diferenciados** (administrativo, docente, representante) | ❌ No implementado |
-| M1-2 | Carga y actualización de **estudiantes, cursos, materias** y **vínculos representante-estudiante** | ❌ No implementado |
-| M1-3 | **Importación masiva** de datos desde archivos Excel/CSV | ❌ No implementada |
-| M1-4 | Base de datos central y API que alimente al resto de módulos | ❌ No implementada (BD local SQLite por ahora) |
+| M1-1 | Registro e inicio de sesión con **roles y permisos diferenciados** (administrativo, docente, representante) | ✅ Implementado (`Sesion`, `Rol`/`Permiso`, `Seguridad`, actividades por rol) |
+| M1-2 | Carga y actualización de **estudiantes, cursos, materias** y **vínculos representante-estudiante** | ✅ Implementado (CRUD + `AcademicoRepository` + importación) |
+| M1-3 | **Importación masiva** de datos desde archivos Excel/CSV | ✅ Implementada (`ImportacionActivity`, `LectorTabular`, `ImportadorDatos`) |
+| M1-4 | Base de datos central y API que alimente al resto de módulos | 🟨 Parcial (`AcademicoRepository` centraliza la BD local SQLite; migración a remota futura) |
 
 ### 3.2 Módulo 2 — Registro de calificaciones, asistencia y tareas (Responsable: Adam García)
 
@@ -49,10 +49,10 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 
 | # | Requerimiento / Actividad | Estado |
 |---|---|---|
-| M3-1 | Cálculo de **proyección del promedio final por materia** según tendencia de notas | ❌ No implementado |
-| M3-2 | Identificación de **materias y temas específicos** que requieren refuerzo | ❌ No implementado |
-| M3-3 | Generación de **recomendaciones personalizadas** (docente: estrategias de refuerzo; representante: acompañamiento en casa) | ❌ No implementado |
-| M3-4 | Visualización comparativa **rendimiento actual vs. proyectado** | ❌ No implementado |
+| M3-1 | Cálculo de **proyección del promedio final por materia** según tendencia de notas | ✅ Implementado (`ProyeccionAcademica.proyectarMateria` / `proyectarPromedioFinal`; regresión corregida para un solo parcial) |
+| M3-2 | Identificación de **materias y temas específicos** que requieren refuerzo | ✅ Implementado (`materiasEnRiesgo` + `NivelRiesgo` alto/medio) |
+| M3-3 | Generación de **recomendaciones personalizadas** (docente: estrategias de refuerzo; representante: acompañamiento en casa) | ✅ Implementado (`generarRecomendaciones`, `recomendacionesDocente`, `recomendacionesRepresentante`) |
+| M3-4 | Visualización comparativa **rendimiento actual vs. proyectado** | ✅ Implementado (`EstadoMateria`, `Graficos`, paneles, dashboard, PDF) |
 
 ### 3.4 Módulo 5 — Panel de visualización y notificaciones (Responsable: José Arevalo)
 
@@ -93,6 +93,12 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 2. Identificar materias/temas prioritarios de refuerzo.
 3. Generar recomendaciones personalizadas para docente y representante.
 4. Visualizar comparativa actual vs. proyectado.
+
+> **Estado: COMPLETA e INTEGRADA al flujo del Módulo 3.** La proyección alimenta las alertas
+> (`AnalisisAcademico.proponerAlertas` → `PanelAcademico.sincronizarAlertas` → notificaciones
+> `NotificadorAlertas` → paneles `PanelInicio`/`PanelUi`/`DashboardDocente`/`SeguimientoEstudiante`)
+> y las recomendaciones (`recomendacionesDocente` / `recomendacionesRepresentante`) se presentan
+> en la UI y en el `ReportePdf`.
 
 ### Fase 3 — Motor de alertas / clasificación de riesgo (Módulo faltante) y notificaciones
 
