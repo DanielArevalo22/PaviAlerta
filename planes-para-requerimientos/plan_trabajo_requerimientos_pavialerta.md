@@ -19,7 +19,7 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 |---|---|
 | Persistencia de datos del formulario (SQLite + archivo `.txt`) | ✅ Implementado (`DBHelper`, `Registro`, `RegistroArchivo`) |
 | Búsqueda, actualización y eliminación de registros por cédula | ✅ Implementado (`ConsultaActivity`) |
-| Inicio de sesión (credenciales actuales) | ⚠️ Parcial (hardcodeadas, sin roles) |
+| Inicio de sesión (credenciales actuales) | ✅ Implementado (usuarios en BD con roles: `LoginActivity`, `Sesion`, `Rol`) |
 
 ---
 
@@ -38,10 +38,10 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 
 | # | Requerimiento / Actividad | Estado |
 |---|---|---|
-| M2-1 | Ingreso de calificaciones por **parcial, materia y tipo de evaluación** | ❌ No implementado |
-| M2-2 | Control de asistencia e **inasistencias (justificadas / no justificadas)** | ❌ No implementado |
-| M2-3 | Asignación y seguimiento de tareas: **entregada / pendiente / atrasada** | ❌ No implementado |
-| M2-4 | Consulta de historial por estudiante filtrado por **periodo** | ❌ No implementado |
+| M2-1 | Ingreso de calificaciones por **parcial, materia y tipo de evaluación** | ✅ Implementado (`CalificacionActivity`, `RegistroAcademico`) |
+| M2-2 | Control de asistencia e **inasistencias (justificadas / no justificadas)** | ✅ Implementado (`AsistenciaActivity`, `AcademicoRepository.registrarAsistencia`) |
+| M2-3 | Asignación y seguimiento de tareas: **entregada / pendiente / atrasada** | ✅ Implementado (`TareaActivity`; las pendientes vencidas pasan a atrasadas automáticamente) |
+| M2-4 | Consulta de historial por estudiante filtrado por **periodo** | ✅ Implementado (`HistorialEstudianteActivity`, `AcademicoRepository.historial`) |
 
 ### 3.3 Módulo 3 — Proyección del rendimiento y recomendaciones personalizadas (Responsable: Miguel Mora)
 
@@ -58,10 +58,10 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 
 | # | Requerimiento / Actividad | Estado |
 |---|---|---|
-| M5-1 | **Dashboard del docente**: estudiantes en riesgo por curso + **gráficos de tendencia** | ❌ No implementado |
-| M5-2 | **Vista del representante**: resumen de situación académica de su representado, alertas activas y recomendaciones | ❌ No implementado |
-| M5-3 | Sistema de **notificaciones** (correo electrónico + alertas dentro de la app) | ❌ No implementado |
-| M5-4 | **Reportes exportables en PDF** para reuniones con representantes | ❌ No implementado |
+| M5-1 | **Dashboard del docente**: estudiantes en riesgo por curso + **gráficos de tendencia** | ✅ Implementado (`DashboardDocenteActivity`, `DocenteHomeActivity`, `Graficos` con MPAndroidChart) |
+| M5-2 | **Vista del representante**: resumen de situación académica de su representado, alertas activas y recomendaciones | ✅ Implementado (`RepresentanteHomeActivity`, `SeguimientoEstudianteActivity`) |
+| M5-3 | Sistema de **notificaciones** (correo electrónico + alertas dentro de la app) | ✅ Implementado (`NotificadorAlertas`: notificaciones del sistema, alertas en la app y correo mediante la app de correo del dispositivo) |
+| M5-4 | **Reportes exportables en PDF** para reuniones con representantes | ✅ Implementado (`ReportePdf` con `PdfDocument`) |
 
 ### 3.5 Módulo faltante (según nota del documento)
 

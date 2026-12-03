@@ -96,28 +96,81 @@ class ImportacionActivity : AppCompatActivity() {
     }
 
     private fun importar(uri: Uri) {
-        val tipo = tipoActual
-        btnSeleccionar.isEnabled = false
-        btnSeleccionar.text = "Importando…"
-        tvResultado.visibility = View.GONE
-
-        // Lectura e inserción fuera del hilo principal para no bloquear la interfaz
+        ocupado(true)
+        // Lectura fuera del hilo principal para no bloquear la interfaz
         Thread {
-            val texto = try {
-                val filas = contentResolver.openInputStream(uri)?.use { LectorTabular.leer(it) }
+            val filas = try {
+                contentResolver.openInputStream(uri)?.use { LectorTabular.leer(it) }
                     ?: throw IllegalStateException("No se pudo abrir el archivo")
-                formatearResumen(tipo, ImportadorDatos(repo).importar(tipo, filas))
             } catch (e: Exception) {
-                "❌ No se pudo leer el archivo.\n${e.message ?: e.javaClass.simpleName}"
+                return@Thread mostrarResultado("❌ No se pudo leer el archivo.\n${e.message ?: e.javaClass.simpleName}")
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                btnSeleccionar.isEnabled = true
-                btnSeleccionar.setText(R.string.seleccionar_archivo)
-                tvResultado.text = texto
-                tvResultado.visibility = View.VISIBLE
+                elegirTipoEImportar(filas)
             }
         }.start()
+    }
+
+    /**
+     * Si los encabezados no son los del tipo seleccionado pero sí los de otro
+     * (p. ej. se eligió "Usuarios" y el archivo es de estudiantes), se ofrece importarlo con el tipo correcto.
+     */
+    private fun elegirTipoEImportar(filas: List<List<String>>) {
+        val seleccionado = tipoActual
+        val encabezados = filas.firstOrNull().orEmpty()
+        val detectado = TipoImportacion.detectar(encabezados)
+        // Materias también trae codigo y nombre (columnas de Cursos): se compara con el tipo detectado
+        if (filas.isEmpty() || detectado == null || detectado == seleccionado) {
+            return ejecutarImportacion(seleccionado, filas)
+        }
+        val dialogo = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("¿Es un archivo de ${detectado.etiqueta}?")
+            .setMessage(
+                "Seleccionó \"${seleccionado.etiqueta}\", pero las columnas del archivo corresponden a " +
+                    "\"${detectado.etiqueta}\".\n\n¿Desea importarlo como ${detectado.etiqueta}?"
+            )
+            .setPositiveButton("Importar como ${detectado.etiqueta}") { _, _ ->
+                spTipo.setSelection(tipos.indexOf(detectado))
+                ejecutarImportacion(detectado, filas)
+            }
+            .setNegativeButton(R.string.cancelar) { _, _ -> ocupado(false) }
+            .setOnCancelListener { ocupado(false) }
+        if (seleccionado.coincideCon(encabezados)) {
+            dialogo.setNeutralButton("Usar ${seleccionado.etiqueta}") { _, _ -> ejecutarImportacion(seleccionado, filas) }
+        }
+        dialogo.show()
+    }
+
+    private fun ejecutarImportacion(tipo: TipoImportacion, filas: List<List<String>>) {
+        ocupado(true)
+        Thread {
+            val texto = try {
+                formatearResumen(tipo, ImportadorDatos(repo).importar(tipo, filas))
+            } catch (e: Exception) {
+                "❌ No se pudo importar el archivo.\n${e.message ?: e.javaClass.simpleName}"
+            }
+            mostrarResultado(texto)
+        }.start()
+    }
+
+    private fun ocupado(si: Boolean) {
+        btnSeleccionar.isEnabled = !si
+        if (si) {
+            btnSeleccionar.text = "Importando…"
+            tvResultado.visibility = View.GONE
+        } else {
+            btnSeleccionar.setText(R.string.seleccionar_archivo)
+        }
+    }
+
+    private fun mostrarResultado(texto: String) {
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            ocupado(false)
+            tvResultado.text = texto
+            tvResultado.visibility = View.VISIBLE
+        }
     }
 
     private fun formatearResumen(tipo: TipoImportacion, r: ResumenImportacion) = buildString {

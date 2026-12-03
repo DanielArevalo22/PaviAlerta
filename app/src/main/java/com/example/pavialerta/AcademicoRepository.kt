@@ -584,6 +584,76 @@ class AcademicoRepository(context: Context, nombreBd: String? = DBHelper.DB_NAME
     }
 
     // =====================================================================
+    // MODULO 2 - REGISTRO DE CALIFICACIONES, ASISTENCIA Y TAREAS
+    // =====================================================================
+
+    /**
+     * Materias en las que un usuario puede registrar notas o tareas a un estudiante:
+     * las del curso del estudiante; el docente, solo las que él dicta.
+     */
+    fun materiasRegistrablesPara(usuario: Usuario, estudiante: Registro): List<Materia> {
+        val cursoId = estudiante.cursoId ?: return emptyList()
+        val delCurso = listarMaterias(cursoId = cursoId)
+        return when (usuario.rolEnum) {
+            Rol.ADMINISTRADOR -> delCurso
+            Rol.DOCENTE -> delCurso.filter { it.docenteId == usuario.id }
+            else -> emptyList()
+        }
+    }
+
+    /** ¿Puede el usuario modificar un registro de esta materia? (docente: solo las suyas) */
+    fun puedeEditarMateria(usuario: Usuario, materiaId: Long): Boolean = when (usuario.rolEnum) {
+        Rol.ADMINISTRADOR -> true
+        Rol.DOCENTE -> listarMaterias(docenteId = usuario.id).any { it.id == materiaId }
+        else -> false
+    }
+
+    /**
+     * Registra la asistencia de un día. Si ese día ya tenía registro, lo corrige
+     * en lugar de duplicarlo. Devuelve true si se creó, false si se actualizó.
+     */
+    fun registrarAsistencia(estudianteId: Long, fecha: String, presente: Boolean, justificada: Boolean): Resultado<Boolean> {
+        (RegistroAcademico.validarFechaPasada(fecha) as? Resultado.Error)?.let { return it }
+        val existente = dbHelper.buscarAsistencia(estudianteId, fecha.trim())
+        return if (existente != null) {
+            dbHelper.actualizarAsistencia(existente.id, presente, justificada)
+            Resultado.Exito(false)
+        } else {
+            val id = dbHelper.insertarAsistencia(estudianteId, fecha.trim(), presente, presente.not() && justificada)
+            if (id > 0) Resultado.Exito(true) else Resultado.Error("No se pudo registrar la asistencia")
+        }
+    }
+
+    /** Pasa a "atrasada" las tareas pendientes cuya fecha de entrega ya pasó. Devuelve cuántas cambió. */
+    fun actualizarTareasVencidas(estudianteId: Long): Int {
+        val vencidas = RegistroAcademico.tareasVencidas(dbHelper.listarTareasPorEstudiante(estudianteId))
+        if (vencidas.isEmpty()) return 0
+        enTransaccion {
+            vencidas.forEach { dbHelper.actualizarEstadoTarea(it.id, DBHelper.ESTADO_TAREA_ATRASADA, it.calificacion) }
+        }
+        return vencidas.size
+    }
+
+    /**
+     * Historial del estudiante filtrado por periodo. El docente solo ve las notas y
+     * tareas de sus materias; la asistencia es general del estudiante.
+     */
+    fun historial(usuario: Usuario, estudianteId: Long, filtro: RegistroAcademico.FiltroHistorial): RegistroAcademico.Historial {
+        actualizarTareasVencidas(estudianteId)
+        val materias = if (usuario.rolEnum == Rol.DOCENTE) {
+            listarMaterias(docenteId = usuario.id).map { it.id }.toSet()
+        } else {
+            null
+        }
+        return RegistroAcademico.filtrarHistorial(
+            dbHelper.listarCalificacionesPorEstudiante(estudianteId),
+            dbHelper.listarAsistenciasPorEstudiante(estudianteId),
+            dbHelper.listarTareasPorEstudiante(estudianteId),
+            filtro.copy(materias = materias)
+        )
+    }
+
+    // =====================================================================
     // UTILIDADES
     // =====================================================================
 
