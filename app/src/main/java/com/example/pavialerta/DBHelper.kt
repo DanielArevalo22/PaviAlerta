@@ -25,7 +25,7 @@ class DBHelper(
 
     companion object {
         const val DB_NAME = "pavialerta.db"
-        const val DB_VERSION = 5
+        const val DB_VERSION = 6
 
         const val TABLE_USUARIOS = "usuarios"
         const val TABLE_ESTUDIANTES = "estudiantes"
@@ -96,6 +96,10 @@ class DBHelper(
         const val COL_ALERTA_MENSAJE = "mensaje"
         const val COL_ALERTA_FECHA = "fecha"
         const val COL_ALERTA_LEIDA = "leida"
+
+        // MODULO 5: tipo de alerta y si la situación ya se superó
+        const val COL_ALERTA_TIPO = "tipo"
+        const val COL_ALERTA_RESUELTA = "resuelta"
 
         const val ROL_ADMINISTRADOR = "administrador"
         const val ROL_DOCENTE = "docente"
@@ -224,6 +228,19 @@ class DBHelper(
         if (oldVersion < 5) {
             migrarAVersion5(db)
         }
+        if (oldVersion < 6) {
+            // MODULO 5: si se vino de v3, crearTablaAlertas ya creó estas columnas
+            agregarColumnaSiFalta(db, TABLE_ALERTAS, COL_ALERTA_TIPO, "TEXT NOT NULL DEFAULT 'riesgo'")
+            agregarColumnaSiFalta(db, TABLE_ALERTAS, COL_ALERTA_RESUELTA, "INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    private fun agregarColumnaSiFalta(db: SQLiteDatabase, tabla: String, columna: String, definicion: String) {
+        val existe = db.rawQuery("PRAGMA table_info($tabla)", null).use { c ->
+            generateSequence { if (c.moveToNext()) c.getString(c.getColumnIndexOrThrow("name")) else null }
+                .any { it == columna }
+        }
+        if (!existe) db.execSQL("ALTER TABLE $tabla ADD COLUMN $columna $definicion")
     }
 
     /**
@@ -315,7 +332,9 @@ class DBHelper(
                 $COL_ALERTA_PROMEDIO_PROYECTADO REAL NOT NULL,
                 $COL_ALERTA_MENSAJE TEXT NOT NULL,
                 $COL_ALERTA_FECHA TEXT NOT NULL,
-                $COL_ALERTA_LEIDA INTEGER NOT NULL DEFAULT 0
+                $COL_ALERTA_LEIDA INTEGER NOT NULL DEFAULT 0,
+                $COL_ALERTA_TIPO TEXT NOT NULL DEFAULT 'riesgo',
+                $COL_ALERTA_RESUELTA INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
@@ -839,7 +858,9 @@ class DBHelper(
                         promedioProyectado = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_ALERTA_PROMEDIO_PROYECTADO)),
                         mensaje = cursor.getString(cursor.getColumnIndexOrThrow(COL_ALERTA_MENSAJE)) ?: "",
                         fecha = cursor.getString(cursor.getColumnIndexOrThrow(COL_ALERTA_FECHA)) ?: "",
-                        leida = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ALERTA_LEIDA)) == 1
+                        leida = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ALERTA_LEIDA)) == 1,
+                        tipo = cursor.getString(cursor.getColumnIndexOrThrow(COL_ALERTA_TIPO)) ?: Alerta.TIPO_RIESGO,
+                        resuelta = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ALERTA_RESUELTA)) == 1
                     )
                 )
             } while (cursor.moveToNext())

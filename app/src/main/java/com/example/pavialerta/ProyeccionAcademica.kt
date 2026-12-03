@@ -38,7 +38,7 @@ object ProyeccionAcademica {
         return proyeccionesPorMateria.sum() / proyeccionesPorMateria.size
     }
 
-    private fun proyectarMateria(calificaciones: List<Calificacion>): Double {
+    fun proyectarMateria(calificaciones: List<Calificacion>): Double {
         val promediosPorParcial = calificaciones
             .groupBy { it.parcial }
             .map { parcial -> parcial.key to promedio(parcial.value.map { it.calificacion }) }
@@ -49,9 +49,11 @@ object ProyeccionAcademica {
         }
 
         val ultimo = promediosPorParcial.last()
-        val penultimo = promediosPorParcial[promediosPorParcial.size - 2]
 
+        // Con un solo parcial no hay tendencia: la proyección es ese mismo promedio.
+        // (Antes se leía el penúltimo antes de comprobar el tamaño y fallaba con un solo parcial.)
         val pendiente = if (promediosPorParcial.size > 1) {
+            val penultimo = promediosPorParcial[promediosPorParcial.size - 2]
             (ultimo.second - penultimo.second) / (ultimo.first - penultimo.first).toDouble()
         } else {
             0.0

@@ -578,7 +578,7 @@ class AcademicoRepository(context: Context, nombreBd: String? = DBHelper.DB_NAME
                 id, DBHelper.ESTADO_TAREA_ATRASADA
             ),
             alertasActivas = contar(
-                "SELECT COUNT(*) FROM $TABLE_ALERTAS WHERE $COL_ESTUDIANTE_ID = ? AND leida = 0", id
+                "SELECT COUNT(*) FROM $TABLE_ALERTAS WHERE $COL_ESTUDIANTE_ID = ? AND resuelta = 0", id
             )
         )
     }

@@ -14,4 +14,20 @@
     <color name="texto_secundario">#FF5F6368</color>
     <color name="estado_activo">#FF2E7D32</color>
     <color name="estado_inactivo">#FFC62828</color>
+
+    <!-- MODULO 5: niveles de riesgo académico -->
+    <color name="riesgo_alto">#FFC62828</color>
+    <color name="riesgo_medio">#FFEF6C00</color>
+    <color name="riesgo_bajo">#FF2E7D32</color>
+    <color name="riesgo_sin_datos">#FF9E9E9E</color>
+
+    <!-- Acentos de los indicadores y accesos del panel administrativo -->
+    <color name="acento_indigo">#FF3949AB</color>
+    <color name="acento_azul">#FF1E88E5</color>
+    <color name="acento_verde">#FF00897B</color>
+    <color name="acento_naranja">#FFFB8C00</color>
+    <color name="acento_morado">#FF8E24AA</color>
+    <color name="acento_rosa">#FFD81B60</color>
+    <color name="aviso_fondo">#FFFFF8E1</color>
+    <color name="aviso_texto">#FF8D6E00</color>
 </resources>

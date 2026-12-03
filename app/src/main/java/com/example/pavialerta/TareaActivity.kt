@@ -153,6 +153,8 @@ class TareaActivity : AppCompatActivity() {
         if (idInsertado > 0L) {
             tareaId = idInsertado
             Toast.makeText(this, "Tarea registrada correctamente", Toast.LENGTH_LONG).show()
+            // MODULO 5: recalcula alertas y ofrece avisar al representante
+            NotificadorAlertas.trasRegistro(this, estudiante.id)
         } else {
             Toast.makeText(this, "No se pudo registrar la tarea", Toast.LENGTH_LONG).show()
         }

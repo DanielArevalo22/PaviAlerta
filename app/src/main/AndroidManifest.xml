@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- MODULO 5: notificaciones de alertas académicas (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -37,6 +40,11 @@
 
         <activity
             android:name=".ConsultaActivity"
+            android:exported="false" />
+
+        <!-- MODULO 5: seguimiento del estudiante (panel, alertas y reporte PDF) -->
+        <activity
+            android:name=".SeguimientoEstudianteActivity"
             android:exported="false" />
 
         <!-- MODULO 1: registro de cuentas, vistas por rol y gestión académica -->

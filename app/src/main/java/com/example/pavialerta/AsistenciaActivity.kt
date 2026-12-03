@@ -154,6 +154,8 @@ class AsistenciaActivity : AppCompatActivity(),
 
         if (idInsertado > 0L) {
             Toast.makeText(this, "Asistencia registrada correctamente", Toast.LENGTH_LONG).show()
+            // MODULO 5: recalcula alertas y ofrece avisar al representante
+            NotificadorAlertas.trasRegistro(this, estudiante.id)
         } else {
             Toast.makeText(this, "No se pudo registrar la asistencia", Toast.LENGTH_LONG).show()
         }
