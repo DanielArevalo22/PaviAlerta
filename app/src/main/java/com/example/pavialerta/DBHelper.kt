@@ -108,6 +108,16 @@ class DBHelper(
         const val ESTADO_TAREA_ENTREGADA = "entregada"
         const val ESTADO_TAREA_PENDIENTE = "pendiente"
         const val ESTADO_TAREA_ATRASADA = "atrasada"
+
+        // Usuarios demo sembrados en el primer acceso (Módulo 1 - datos de ejemplo)
+        const val DEMO_DOCENTE_1_EMAIL = "laura.ruiz@escuela.edu.ec"
+        const val DEMO_DOCENTE_1_CLAVE = "Docente2026"
+        const val DEMO_DOCENTE_2_EMAIL = "jorge.vera@escuela.edu.ec"
+        const val DEMO_DOCENTE_2_CLAVE = "Docente2026"
+        const val DEMO_REPRESENTANTE_1_EMAIL = "rosa.mendez@correo.com"
+        const val DEMO_REPRESENTANTE_1_CLAVE = "Familia2026"
+        const val DEMO_REPRESENTANTE_2_EMAIL = "carlos.perez@correo.com"
+        const val DEMO_REPRESENTANTE_2_CLAVE = "Familia2026"
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -210,6 +220,7 @@ class DBHelper(
         crearTablaTareas(db, TABLE_TAREAS)
         crearTablaAlertas(db)
         sembrarAdministrador(db)
+        sembrarUsuariosDemo(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -287,6 +298,7 @@ class DBHelper(
         db.execSQL("ALTER TABLE tareas_v5 RENAME TO $TABLE_TAREAS")
 
         sembrarAdministrador(db)
+        sembrarUsuariosDemo(db)
     }
 
     private fun crearTablaVinculos(db: SQLiteDatabase) {
@@ -379,6 +391,38 @@ class DBHelper(
         // Si el correo ya existe (p. ej. cuenta inactiva) se reactiva como administrador
         if (db.insertWithOnConflict(TABLE_USUARIOS, null, valores, SQLiteDatabase.CONFLICT_IGNORE) == -1L) {
             db.update(TABLE_USUARIOS, valores, "$COL_USUARIO_EMAIL = ?", arrayOf(ADMIN_EMAIL_INICIAL))
+        }
+    }
+
+    /**
+     * Garantiza que existan los usuarios demo (docentes y representantes) para el primer
+     * acceso, igual que el administrador. Inserta solo los que aún no existen (por email).
+     * Deben cambiarse las claves tras el primer acceso.
+     */
+    private fun sembrarUsuariosDemo(db: SQLiteDatabase) {
+        val usuariosDemo = listOf(
+            listOf(DEMO_DOCENTE_1_EMAIL, DEMO_DOCENTE_1_CLAVE, ROL_DOCENTE, "Laura Ruiz", "0912345678"),
+            listOf(DEMO_DOCENTE_2_EMAIL, DEMO_DOCENTE_2_CLAVE, ROL_DOCENTE, "Jorge Vera", "0923456781"),
+            listOf(DEMO_REPRESENTANTE_1_EMAIL, DEMO_REPRESENTANTE_1_CLAVE, ROL_REPRESENTANTE, "Rosa Mendez", "0934567812"),
+            listOf(DEMO_REPRESENTANTE_2_EMAIL, DEMO_REPRESENTANTE_2_CLAVE, ROL_REPRESENTANTE, "Carlos Perez", "0945678123")
+        )
+        usuariosDemo.forEach { fila ->
+            val email = fila[0]
+            val existe = db.rawQuery(
+                "SELECT 1 FROM $TABLE_USUARIOS WHERE $COL_USUARIO_EMAIL = ? LIMIT 1",
+                arrayOf(email)
+            ).use { it.moveToFirst() }
+            if (existe) return@forEach
+
+            val valores = ContentValues().apply {
+                put(COL_USUARIO_EMAIL, email)
+                put(COL_USUARIO_CLAVE, Seguridad.hashear(fila[1] as String))
+                put(COL_USUARIO_ROL, fila[2] as String)
+                put(COL_USUARIO_NOMBRE, fila[3] as String)
+                put(COL_USUARIO_CEDULA, fila[4] as String)
+                put(COL_USUARIO_ACTIVO, 1)
+            }
+            db.insert(TABLE_USUARIOS, null, valores)
         }
     }
 
