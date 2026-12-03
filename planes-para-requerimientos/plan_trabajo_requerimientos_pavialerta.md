@@ -3,7 +3,7 @@
 > **Proyecto:** PaviAlerta (`com.example.pavialerta`)
 > **Fuente de requerimientos:** `planes-para-requerimientos/requerimientos_del_proyecto_notifyedume_pavialerta.md`
 > **Documento de estructura base:** `planes-para-requerimientos/estructura_del_proyecto_pavialerta.md`
-> **Estado:** En implementación (Módulo 1 y Módulo 5 implementados)
+> **Estado:** En implementación (Módulos 1, 2 y 5 implementados)
 
 ---
 
@@ -38,10 +38,10 @@ Detallar **qué requerimientos faltan por implementar** para que PaviAlerta cump
 
 | # | Requerimiento / Actividad | Estado |
 |---|---|---|
-| M2-1 | Ingreso de calificaciones por **parcial, materia y tipo de evaluación** | ❌ No implementado |
-| M2-2 | Control de asistencia e **inasistencias (justificadas / no justificadas)** | ❌ No implementado |
-| M2-3 | Asignación y seguimiento de tareas: **entregada / pendiente / atrasada** | ❌ No implementado |
-| M2-4 | Consulta de historial por estudiante filtrado por **periodo** | ❌ No implementado |
+| M2-1 | Ingreso de calificaciones por **parcial, materia y tipo de evaluación** | ✅ Implementado (`CalificacionActivity`, `RegistroAcademico`) |
+| M2-2 | Control de asistencia e **inasistencias (justificadas / no justificadas)** | ✅ Implementado (`AsistenciaActivity`, `AcademicoRepository.registrarAsistencia`) |
+| M2-3 | Asignación y seguimiento de tareas: **entregada / pendiente / atrasada** | ✅ Implementado (`TareaActivity`; las pendientes vencidas pasan a atrasadas automáticamente) |
+| M2-4 | Consulta de historial por estudiante filtrado por **periodo** | ✅ Implementado (`HistorialEstudianteActivity`, `AcademicoRepository.historial`) |
 
 ### 3.3 Módulo 3 — Proyección del rendimiento y recomendaciones personalizadas (Responsable: Miguel Mora)
 
